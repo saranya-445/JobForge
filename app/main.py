@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from app import models, schemas
 from app.database import engine, get_db
 
+from app.redis_queue import enqueue
+
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="JobForge")
@@ -20,6 +22,7 @@ def create_job(job_in: schemas.JobCreate, db: Session = Depends(get_db)):
     db.add(job)
     db.commit()
     db.refresh(job)
+    enqueue(job.id)
     return job
 
 

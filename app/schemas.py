@@ -20,3 +20,6 @@ class JobOut(BaseModel):
     attempts: int
     max_attempts: int
     created_at: datetime
+    result: dict | None = None
+    error: str | None = None
+    updated_at: datetime
