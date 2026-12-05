@@ -1,6 +1,6 @@
 from app.database import SessionLocal
 from app.models import Job
-from app.redis_queue import dequeue
+from app.redis_queue import dequeue, promote_due_jobs, schedule
 from app.tasks import TASKS
 
 
@@ -15,6 +15,7 @@ def process(job_id: str) -> None:
         job.attempts += 1
         db.commit()
 
+        retry_delay = None
         try:
             task = TASKS.get(job.task_type)
             if task is None:
@@ -23,9 +24,21 @@ def process(job_id: str) -> None:
             job.status = "succeeded"
             job.error = None
         except Exception as exc:
-            job.status = "failed"
             job.error = str(exc)
+            if job.attempts < job.max_attempts:
+                job.status = "retrying"
+                retry_delay = 2 ** job.attempts  # 2s, then 4s, then 8s...
+            else:
+                job.status = "failed"
         db.commit()
+
+        if retry_delay is not None:
+            schedule(job_id, retry_delay)
+            print(
+                f"Job {job_id} failed (attempt {job.attempts}/{job.max_attempts}), "
+                f"retrying in {retry_delay}s",
+                flush=True,
+            )
     finally:
         db.close()
 
@@ -34,7 +47,8 @@ def main() -> None:
     print("Worker started, waiting for jobs...", flush=True)
     try:
         while True:
-            job_id = dequeue(timeout=5)
+            promote_due_jobs()
+            job_id = dequeue(timeout=1)
             if job_id is None:
                 continue
             print(f"Picked up job {job_id}", flush=True)
