@@ -138,10 +138,9 @@ jobforge/
 ```
 
 ## Known limitations and roadmap
-
-- [ ] Run the API and workers in Docker Compose (currently only PostgreSQL and Redis are containerized)
-- [ ] CI with GitHub Actions to run the tests on every push
-- [ ] Recover jobs stuck in `running` when a worker crashes mid-job (for example, with a visibility timeout)
-- [ ] Priority scheduling (jobs store a `priority`, but it is not used for ordering yet)
-- [ ] Monitoring dashboard (queue depth, failures, throughput)
-- [ ] Benchmarks with different numbers of workers
+* Run the API and workers in Docker Compose (currently only PostgreSQL and Redis are containerized)
+* CI with GitHub Actions to run the tests on every push
+* Recover jobs stuck in `running` when a worker crashes mid-job (for example, with a visibility timeout)
+* Priority scheduling (jobs store a `priority`, but it is not used for ordering yet)
+* Monitoring dashboard (queue depth, failures, throughput)
+* Benchmarks with different numbers of workers
